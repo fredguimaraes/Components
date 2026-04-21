@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcards de Componentes Eletrônicos</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --panel: #0f1628;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --green: #00ff88;
+    --text: #e0eeff;
+    --muted: #5a7a9a;
+    --card-w: 360px;
+    --card-h: 420px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(0,80,160,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(0,212,255,0.08) 0%, transparent 50%),
+      linear-gradient(180deg, #0a0e1a 0%, #080c18 100%);
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px 60px;
+    overflow-x: hidden;
+  }
+
+  /* Grid overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .logo-line {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    opacity: 0.7;
+  }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(22px, 5vw, 38px);
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: 2px;
+    line-height: 1.1;
+  }
+
+  h1 span {
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(0,212,255,0.5);
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    width: min(500px, 90vw);
+    margin: 0 auto 30px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .progress-track {
+    height: 3px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 8px rgba(0,212,255,0.6);
+  }
+
+  /* Card area */
+  .card-area {
+    perspective: 1200px;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 32px;
+  }
+
+  .flashcard {
+    width: var(--card-w);
+    height: var(--card-h);
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+    cursor: pointer;
+    max-width: 90vw;
+  }
+
+  .flashcard.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* FRONT */
+  .card-front {
+    background: var(--panel);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-front::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(0,212,255,0.12) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .corner-mark {
+    position: absolute;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    opacity: 0.5;
+  }
+  .corner-mark.tl { top: 14px; left: 18px; }
+  .corner-mark.tr { top: 14px; right: 18px; }
+  .corner-mark.bl { bottom: 14px; left: 18px; }
+
+  .component-img-wrap {
+    width: 220px;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 8px;
+  }
+
+  .component-img-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+  }
+
+  .component-img {
+    max-width: 200px;
+    max-height: 200px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 16px rgba(0,212,255,0.25));
+    transition: transform 0.3s ease;
+  }
+
+  .flashcard:hover .component-img {
+    transform: scale(1.05);
+  }
+
+  /* Emoji fallback when no image */
+  .component-emoji {
+    font-size: 90px;
+    filter: drop-shadow(0 0 16px rgba(0,212,255,0.3));
+    transition: transform 0.3s ease;
+    line-height: 1;
+  }
+  .flashcard:hover .component-emoji {
+    transform: scale(1.08);
+  }
+
+  .flip-hint {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    opacity: 0.6;
+    letter-spacing: 2px;
+    animation: pulse 2.5s ease-in-out infinite;
+    margin-top: 10px;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.9; }
+  }
+
+  /* BACK */
+  .card-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(145deg, #0d1a30 0%, #0a1020 100%);
+    border-color: rgba(0,212,255,0.25);
+    padding: 28px 26px;
+    justify-content: flex-start;
+  }
+
+  .card-back::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 18px 18px 0 0;
+  }
+
+  .back-category {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+    opacity: 0.7;
+  }
+
+  .back-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .back-divider {
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), transparent);
+    margin-bottom: 16px;
+    border-radius: 1px;
+  }
+
+  .back-function-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .back-function {
+    font-size: 13.5px;
+    color: #b0ccee;
+    line-height: 1.7;
+    flex: 1;
+  }
+
+  .back-symbol-wrap {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .back-symbol {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    opacity: 0.8;
+  }
+
+  /* Nav */
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 20px;
+  }
+
+  .nav-btn {
+    background: rgba(0,212,255,0.06);
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--accent);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: rgba(0,212,255,0.15);
+    border-color: var(--accent);
+    box-shadow: 0 0 16px rgba(0,212,255,0.2);
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  .nav-counter {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  /* Shuffle button */
+  .shuffle-btn {
+    background: none;
+    border: 1px solid rgba(255,107,53,0.3);
+    color: var(--accent2);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    z-index: 1;
+  }
+
+  .shuffle-btn:hover {
+    background: rgba(255,107,53,0.1);
+    border-color: var(--accent2);
+  }
+
+  /* Dot indicators */
+  .dots {
+    display: flex;
+    gap: 6px;
+    position: relative;
+    z-index: 1;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 400px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .dot.active {
+    background: var(--accent);
+    box-shadow: 0 0 6px rgba(0,212,255,0.6);
+    transform: scale(1.3);
+  }
+
+  .dot.seen {
+    background: rgba(0,255,136,0.35);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-line">// ferramenta de estudo v2.0 //</div>
+  <h1>COMPONENTES<br><span>ELETRÔNICOS</span></h1>
+  <p class="subtitle">toque na carta para virar · aprender fazendo</p>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="progress-info">
+    <span id="prog-label">PROGRESSO</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="card-area">
+  <div class="flashcard" id="card" onclick="flipCard()">
+    <!-- FRONT -->
+    <div class="card-face card-front">
+      <span class="corner-mark tl" id="card-num">01</span>
+      <span class="corner-mark tr" id="card-cat">—</span>
+      <span class="corner-mark bl">TOQUE PARA VIRAR</span>
+      <div class="component-img-wrap" id="img-wrap">
+        <!-- image or emoji goes here -->
+      </div>
+      <div class="flip-hint">▶ TOQUE PARA REVELAR ◀</div>
+    </div>
+    <!-- BACK -->
+    <div class="card-face card-back" style="display:flex;flex-direction:column;">
+      <div class="back-category" id="back-cat">PASSIVE COMPONENT</div>
+      <div class="back-name" id="back-name">—</div>
+      <div class="back-divider"></div>
+      <div class="back-function-label">FUNÇÃO</div>
+      <div class="back-function" id="back-function">—</div>
+      <div class="back-symbol-wrap">
+        <div class="back-symbol" id="back-symbol">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="btn-prev" onclick="prevCard()">◀ ANTERIOR</button>
+  <div class="nav-counter" id="nav-counter">1 / 12</div>
+  <button class="nav-btn" id="btn-next" onclick="nextCard()">PRÓXIMA ▶</button>
+</div>
+
+<button class="shuffle-btn" onclick="shuffleCards()">⇄ EMBARALHAR BARALHO</button>
+
+<div class="dots" id="dots"></div>
+
+<script>
+const components = [
+  {
+    name: "Resistor",
+    category: "COMPONENTE PASSIVO",
+    emoji: "🟫",
+    imgSearch: "https://i.ibb.co/LXn8fBsB/Resistors.jpg",
+    function: "Limita ou controla o fluxo de corrente elétrica em um circuito. Converte o excesso de energia elétrica em calor. Medido em Ohms (Ω). Usado para divisão de tensão, limitação de corrente e polarização.",
+    symbol: "Símbolo: ─[R]─  |  Unidade: Ohm (Ω)"
+  },
+  {
+    name: "Capacitor",
+    category: "COMPONENTE PASSIVO",
+    emoji: "⚡",
+    imgSearch: "https://i.ibb.co/fV2r10TJ/capacitor-eletrolitico-2200uf-16v-4465-1-b1d1862c4394539bda8d56a54864a0e6-20240418035618.webp",
+    function: "Armazena e libera energia elétrica em um campo elétrico. Bloqueia corrente contínua (CC) enquanto permite a passagem de corrente alternada (CA). Usado em filtros, circuitos temporizadores e armazenamento de energia. Medido em Farads (F).",
+    symbol: "Símbolo: ─|├─  |  Unidade: Farad (F)"
+  },
+  {
+    name: "Indutor",
+    category: "COMPONENTE PASSIVO",
+    emoji: "🌀",
+    imgSearch: "https://i.ibb.co/zTG6dkv2/Inductors.jpg",
+    function: "Armazena energia em um campo magnético quando a corrente passa por ele. Resiste a variações de corrente. Usado em filtros, transformadores e fontes de alimentação chaveadas. Medido em Henrys (H).",
+    symbol: "Símbolo: ─(~~~)─  |  Unidade: Henry (H)"
+  },
+  {
+    name: "Diodo",
+    category: "SEMICONDUTOR",
+    emoji: "🔺",
+    imgSearch: "https://i.ibb.co/0VmYCwSz/Diodes.jpg",
+    function: "Permite que a corrente flua em apenas uma direção (polarização direta), bloqueando a corrente inversa. Age como uma válvula unidirecional para a eletricidade. Usado em retificadores, circuitos de proteção e processamento de sinais.",
+    symbol: "Símbolo: ─►|─  |  Vf ≈ 0,7V (Si)"
+  },
+  {
+    name: "LED",
+    category: "OPTOELETRÔNICA",
+    emoji: "💡",
+    imgSearch: "https://i.ibb.co/yCMtXH3/Led.jpg",
+    function: "Diodo Emissor de Luz — um diodo que emite luz quando a corrente direta passa por ele. Converte energia elétrica diretamente em luz (eletroluminescência). Muito eficiente e durável. Usado como indicadores e displays.",
+    symbol: "Símbolo: ─►|→  |  Vf: 1,8V–3,3V"
+  },
+  {
+    name: "Transistor (BJT)",
+    category: "SEMICONDUTOR",
+    emoji: "🔧",
+    imgSearch: "https://i.ibb.co/fVFYxtgJ/Transistors.jpg",
+    function: "Transistor de Junção Bipolar — funciona como chave eletrônica ou amplificador. Uma pequena corrente de base controla uma corrente coletor-emissor muito maior. Possui 3 terminais: Base, Coletor, Emissor. Bloco fundamental da eletrônica.",
+    symbol: "Terminais: Base / Coletor / Emissor  |  Tipos: NPN, PNP"
+  },
+  {
+    name: "Circuito Integrado (CI)",
+    category: "CIRCUITO INTEGRADO",
+    emoji: "🖥️",
+    imgSearch: "https://i.ibb.co/7JSdMVfs/IC.jpg",
+    function: "Um circuito eletrônico miniaturizado contendo milhares a bilhões de componentes (transistores, resistores, capacitores) em um único chip semicondutor. Executa funções complexas: amplificação, operações lógicas, armazenamento de memória e processamento de sinais.",
+    symbol: "Também chamado: chip, microchip  |  Encapsulamento: DIP, SMD, QFP"
+  },
+  {
+    name: "Transformador",
+    category: "ELETROMAGNÉTICO",
+    emoji: "🔁",
+    imgSearch: "https://i.ibb.co/zV5pcYVQ/Transformador.webp",
+    function: "Transfere energia elétrica entre dois ou mais circuitos por indução eletromagnética. Eleva ou reduz a tensão ajustando a corrente inversamente. Usado em fontes de alimentação, isolamento e casamento de impedâncias.",
+    symbol: "Relação: Vp/Vs = Np/Ns  |  Potência: P_ent ≈ P_saí"
+  },
+  {
+    name: "Oscilador de Cristal",
+    category: "DISPOSITIVO DE TEMPORIZAÇÃO",
+    emoji: "💎",
+    imgSearch: "https://i.ibb.co/KpZ4KXSL/oscillator.jpg",
+    function: "Utiliza a ressonância mecânica de um cristal de quartzo piezelétrico para gerar uma frequência elétrica precisa e estável. Fornece sinais de clock altamente precisos para microcontroladores, computadores e sistemas de comunicação.",
+    symbol: "Símbolo: ─[XTAL]─  |  Comum: 16MHz, 32,768kHz"
+  },
+  {
+    name: "Relé",
+    category: "ELETROMECÂNICO",
+    emoji: "🔌",
+    imgSearch: "https://i.ibb.co/4nhKNDHV/relays.webp",
+    function: "Uma chave operada eletricamente. Uma pequena corrente de controle energiza uma bobina eletromagnética, que abre ou fecha mecanicamente um ou mais contatos separados. Permite que circuitos de baixa potência controlem cargas de alta potência com isolamento elétrico.",
+    symbol: "Bobina + Chave  |  Especificado por: tensão, corrente, tipo de contato"
+  },
+  {
+    name: "Regulador de Tensão",
+    category: "GERENCIAMENTO DE ENERGIA",
+    emoji: "⚙️",
+    imgSearch: "https://i.ibb.co/WNs3qxpm/Regulador.webp",
+    function: "Mantém uma tensão de saída constante independente de variações na tensão de entrada ou na carga. Protege componentes sensíveis contra flutuações de tensão. O 7805 é um exemplo clássico — sempre fornece +5V. Possui 3 pinos: Entrada, Terra, Saída.",
+    symbol: "Exemplo: LM7805 → 5V saída  |  Pinos: IN / GND / OUT"
+  },
+  {
+    name: "Potenciômetro",
+    category: "COMPONENTE PASSIVO",
+    emoji: "🎛️",
+    imgSearch: "https://i.ibb.co/LzkCnx45/Potentiometer.jpg",
+    function: "Um resistor variável com três terminais — duas extremidades fixas e um cursor deslizante. Girar ou deslizar o cursor altera a resistência entre os terminais, permitindo controle manual de tensão ou corrente. Usado como controles de volume, dimmers e calibração de sensores.",
+    symbol: "Símbolo: ─[R⇕]─  |  Também: reostato (2 terminais)"
+  },
+  {
+  name: "Trimpot",
+  category: "COMPONENTE PASSIVO",
+  emoji: "🎚️",
+  imgSearch: "https://i.ibb.co/wGbfrg8/Tripot.jpg",
+  function: "Potenciômetro de ajuste fino utilizado para calibração em circuitos eletrônicos. Geralmente é ajustado com chave de fenda e não para uso frequente. Usado em ajustes de tensão, corrente e sensibilidade.",
+  symbol: "Símbolo: ─[R⇕]─ (ajustável interno)"
+},
+{
+  name: "PTC",
+  category: "TERMISTOR",
+  emoji: "🔥",
+  imgSearch: "https://i.ibb.co/5g10YVtv/PTC-Thermistor.jpg",
+  function: "🔥 PTC - Termistor de Coeficiente de Temperatura Positivo. Sua resistência aumenta com o aumento da temperatura. Usado em proteção contra sobrecorrente e controle térmico.",
+  symbol: "Coeficiente positivo  |  R ↑ com T ↑"
+},
+{
+  name: "NTC",
+  category: "TERMISTOR",
+  emoji: "❄️",
+  imgSearch: "https://i.ibb.co/nNMY4P3B/NTC.webp",
+  function: "❄️ NTC - Termistor de Coeficiente de Temperatura Negativo. Sua resistência diminui com o aumento da temperatura. Muito usado como sensor de temperatura e limitador de corrente de partida.",
+  symbol: "Coeficiente negativo  |  R ↓ com T ↑"
+},
+{
+  name: "LDR",
+  category: "SENSOR",
+  emoji: "🌞",
+  imgSearch: "https://i.ibb.co/ch55BJTG/ldr.jpg",
+  function: "🌞 - Resistor dependente de luz. Sua resistência varia conforme a intensidade luminosa — quanto mais luz, menor a resistência. Usado em iluminação automática e sensores de luminosidade.",
+  symbol: "R varia com luz  |  ☀️ ↑ → R ↓"
+},
+{
+  name: "Capacitor Eletrolítico",
+  category: "COMPONENTE PASSIVO",
+  emoji: "🔋",
+  imgSearch: "https://i.ibb.co/B5pTMxxC/electrolytic-capacitors.jpg",
+  function: "🔋 - Capacitor polarizado com alta capacitância. Utilizado principalmente em filtragem de fontes de alimentação. Deve respeitar a polaridade (positivo e negativo).",
+  symbol: "Polarizado  |  + / −  |  Alta capacitância"
+},
+{
+  name: "Capacitor Cerâmico",
+  category: "COMPONENTE PASSIVO",
+  emoji: "⚪",
+  imgSearch: "https://i.ibb.co/MDQNNWYg/ceramic-capacitors.jpg",
+  function: "Capacitor não polarizado de baixa capacitância. Muito usado para desacoplamento e filtragem de ruído em circuitos eletrônicos.",
+  symbol: "Não polarizado  |  Pequena capacitância"
+},
+{
+  name: "Capacitor Poliéster",
+  category: "COMPONENTE PASSIVO",
+  emoji: "🟨",
+  imgSearch: "https://i.ibb.co/Ps2kqCjC/polyester-capacitors.webp",
+  function: "Capacitor de filme com boa estabilidade e precisão. Utilizado em circuitos de áudio, temporização e filtros.",
+  symbol: "Filme plástico  |  Estável e preciso"
+},
+{
+  name: "Diodo Zener",
+  category: "SEMICONDUTOR",
+  emoji: "⚡",
+  imgSearch: "https://i.ibb.co/C3zPPPCT/Zener-Diode.jpg",
+  function: "Permite condução reversa quando atinge a tensão Zener. Usado para regulação de tensão e proteção de circuitos.",
+  symbol: "Vz definido  |  Regulador de tensão"
+},
+{
+  name: "Diodo Retificador",
+  category: "SEMICONDUTOR",
+  emoji: "🔺",
+  imgSearch: "https://i.ibb.co/gbXh0MVN/Rectifier-Diode.avif",
+  function: "Diodo projetado para suportar altas correntes. Utilizado para converter corrente alternada (CA) em corrente contínua (CC).",
+  symbol: "Retificação CA → CC"
+},
+{
+  name: "Switch (Chave)",
+  category: "ELETROMECÂNICO",
+  emoji: "🎛️",
+  imgSearch: "https://i.ibb.co/CKpQs7Yn/toggle-switch.jpg",
+  function: "Dispositivo que abre ou fecha um circuito manualmente. Pode ser momentâneo ou de posição fixa. Usado para controle de energia e sinais.",
+  symbol: "Liga / Desliga  |  SPST, SPDT, etc."
+},
+];
+
+let deck = [...components];
+let current = 0;
+let isFlipped = false;
+let seen = new Set();
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function renderCard() {
+  const c = deck[current];
+  const card = document.getElementById('card');
+  
+  // Reset flip without animation
+  card.style.transition = 'none';
+  card.classList.remove('flipped');
+  isFlipped = false;
+  void card.offsetWidth;
+  card.style.transition = '';
+
+  // Front
+  document.getElementById('card-num').textContent = String(current + 1).padStart(2, '0');
+  document.getElementById('card-cat').textContent = c.category.split(' ')[0];
+
+  const wrap = document.getElementById('img-wrap');
+  if (c.imgSearch) {
+    wrap.innerHTML = `<img class="component-img" src="${c.imgSearch}" alt="${c.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" /><div class="component-emoji" style="display:none">${c.emoji}</div>`;
+  } else {
+    wrap.innerHTML = `<div class="component-emoji">${c.emoji}</div>`;
+  }
+
+  // Back
+  document.getElementById('back-cat').textContent = c.category;
+  document.getElementById('back-name').textContent = c.name;
+  document.getElementById('back-function').textContent = c.function;
+  document.getElementById('back-symbol').textContent = c.symbol;
+
+  // Nav
+  document.getElementById('nav-counter').textContent = `${current + 1} / ${deck.length}`;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === deck.length - 1;
+
+  // Dots
+  const dots = document.getElementById('dots');
+  dots.innerHTML = deck.map((_, i) =>
+    `<div class="dot ${i === current ? 'active' : ''} ${seen.has(i) && i !== current ? 'seen' : ''}" onclick="goTo(${i})"></div>`
+  ).join('');
+
+  // Progress
+  const pct = Math.round((seen.size / deck.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+
+function flipCard() {
+  const card = document.getElementById('card');
+  isFlipped = !isFlipped;
+  card.classList.toggle('flipped', isFlipped);
+  if (isFlipped) seen.add(current);
+  renderDots();
+  updateProgress();
+}
+
+function renderDots() {
+  const dots = document.getElementById('dots');
+  dots.innerHTML = deck.map((_, i) =>
+    `<div class="dot ${i === current ? 'active' : ''} ${seen.has(i) && i !== current ? 'seen' : ''}" onclick="goTo(${i})"></div>`
+  ).join('');
+}
+
+function updateProgress() {
+  const pct = Math.round((seen.size / deck.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+
+function nextCard() {
+  if (current < deck.length - 1) {
+    current++;
+    renderCard();
+  }
+}
+
+function prevCard() {
+  if (current > 0) {
+    current--;
+    renderCard();
+  }
+}
+
+function goTo(i) {
+  current = i;
+  renderCard();
+}
+
+function shuffleCards() {
+  shuffle(deck);
+  current = 0;
+  seen.clear();
+  renderCard();
+}
+
+// Keyboard support
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') nextCard();
+  if (e.key === 'ArrowLeft') prevCard();
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+});
+
+renderCard();
+</script>
+</body>
+</html>
